@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Prompto — Project Report & Roadmap</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #080810;
+    --surface: #0f0f1a;
+    --surface2: #14141f;
+    --surface3: #1a1a2e;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --accent: #7c6af7;
+    --accent2: #a78bfa;
+    --accent3: #c4b5fd;
+    --glow: rgba(124,106,247,0.15);
+    --glow2: rgba(124,106,247,0.06);
+    --green: #34d399;
+    --green-dim: rgba(52,211,153,0.1);
+    --amber: #fbbf24;
+    --amber-dim: rgba(251,191,36,0.1);
+    --coral: #f87171;
+    --coral-dim: rgba(248,113,113,0.1);
+    --blue: #60a5fa;
+    --blue-dim: rgba(96,165,250,0.1);
+    --pink: #f472b6;
+    --pink-dim: rgba(244,114,182,0.1);
+    --text: #e8e8f0;
+    --text2: #9898b0;
+    --text3: #5a5a72;
+    --mono: 'DM Mono', monospace;
+    --display: 'Syne', sans-serif;
+    --body: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* ── GRID BG ── */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,106,247,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,106,247,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2.5rem;
+    height: 60px;
+    background: rgba(8,8,16,0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: var(--display);
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-logo .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(0.8)} }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--text3);
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent2); }
+
+  .nav-badge {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--accent2);
+    background: rgba(124,106,247,0.12);
+    border: 1px solid rgba(124,106,247,0.25);
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── MAIN WRAPPER ── */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 100px 2.5rem 6rem;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    text-align: center;
+    padding: 4rem 0 5rem;
+    position: relative;
+  }
+
+  .hero-glow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -60%);
+    width: 600px;
+    height: 300px;
+    background: radial-gradient(ellipse at center, rgba(124,106,247,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--accent2);
+    background: rgba(124,106,247,0.08);
+    border: 1px solid rgba(124,106,247,0.2);
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(16px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+
+  .hero h1 {
+    font-family: var(--display);
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    margin-bottom: 1.2rem;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .hero h1 span {
+    background: linear-gradient(135deg, var(--accent2) 0%, var(--pink) 60%, var(--accent3) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-desc {
+    font-size: 1.1rem;
+    color: var(--text2);
+    max-width: 560px;
+    margin: 0 auto 2rem;
+    line-height: 1.8;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .hero-meta-item {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--text3);
+    letter-spacing: 0.05em;
+  }
+
+  .hero-meta-item strong {
+    display: block;
+    font-size: 1.3rem;
+    font-weight: 500;
+    color: var(--text);
+    font-family: var(--display);
+    letter-spacing: -0.02em;
+  }
+
+  .divider {
+    width: 1px;
+    height: 32px;
+    background: var(--border2);
+  }
+
+  /* ── SECTION ── */
+  section {
+    margin-bottom: 5rem;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 2rem;
+  }
+
+  .section-num {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    opacity: 0.7;
+  }
+
+  .section-title {
+    font-family: var(--display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.75rem;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .card:hover {
+    border-color: var(--border2);
+    transform: translateY(-2px);
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+
+  .card-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+
+  /* ── OVERVIEW CARD ── */
+  .overview-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 1rem;
+  }
+
+  .overview-left h2 {
+    font-family: var(--display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: var(--accent2);
+  }
+
+  .overview-left p {
+    color: var(--text2);
+    line-height: 1.8;
+    margin-bottom: 1rem;
+  }
+
+  .overview-right {
+    border-left: 1px solid var(--border);
+    padding-left: 2rem;
+  }
+
+  .stat-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stat-row:last-child { border-bottom: none; }
+
+  .stat-label {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--text3);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .stat-val {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: var(--accent2);
+  }
+
+  /* ── FLOW ── */
+  .flow {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .flow-step {
+    flex: 1;
+    padding: 1.5rem 1.25rem;
+    position: relative;
+    transition: background 0.2s;
+  }
+
+  .flow-step:hover { background: var(--surface2); }
+
+  .flow-step:not(:last-child)::after {
+    content: '→';
+    position: absolute;
+    right: -10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1rem;
+    color: var(--text3);
+    z-index: 2;
+    font-family: var(--mono);
+  }
+
+  .flow-step:not(:last-child) {
+    border-right: 1px solid var(--border);
+  }
+
+  .flow-num {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+  }
+
+  .flow-title {
+    font-family: var(--display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+    color: var(--text);
+  }
+
+  .flow-desc {
+    font-size: 0.8rem;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  /* ── FEATURE CARDS ── */
+  .feature-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent-top, var(--accent));
+    opacity: 0.7;
+  }
+
+  .feature-card:hover {
+    border-color: var(--border2);
+    transform: translateY(-3px);
+    background: var(--surface2);
+  }
+
+  .feature-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    margin-bottom: 1rem;
+    background: var(--icon-bg, rgba(124,106,247,0.1));
+  }
+
+  .feature-title {
+    font-family: var(--display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+
+  .feature-desc {
+    font-size: 0.82rem;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  .badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.63rem;
+    padding: 2px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+    margin-top: 0.75rem;
+    text-transform: uppercase;
+  }
+
+  .badge-v1 { background: var(--green-dim); color: var(--green); border: 1px solid rgba(52,211,153,0.2); }
+  .badge-v2 { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(251,191,36,0.2); }
+  .badge-v3 { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(96,165,250,0.2); }
+
+  /* ── TECH STACK ── */
+  .tech-row {
+    display: grid;
+    grid-template-columns: 140px 1fr 100px;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  .tech-row:hover { background: var(--surface2); }
+  .tech-row:last-child { border-bottom: none; }
+
+  .tech-layer {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--text3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .tech-info strong {
+    display: block;
+    font-family: var(--display);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .tech-info span {
+    font-size: 0.78rem;
+    color: var(--text2);
+  }
+
+  .tech-cost {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    text-align: right;
+  }
+
+  .cost-free { color: var(--green); }
+  .cost-paid { color: var(--amber); }
+
+  /* ── ROADMAP TIMELINE ── */
+  .timeline {
+    position: relative;
+    padding-left: 2rem;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 8px;
+    bottom: 8px;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 2rem;
+    padding-left: 1.5rem;
+  }
+
+  .timeline-dot {
+    position: absolute;
+    left: -1.6rem;
+    top: 6px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--dot-color, var(--accent));
+    background: var(--bg);
+    box-shadow: 0 0 12px var(--dot-color, var(--accent));
+  }
+
+  .timeline-dot.done {
+    background: var(--green);
+    border-color: var(--green);
+    box-shadow: 0 0 12px var(--green);
+  }
+
+  .timeline-dot.active {
+    background: var(--accent);
+    border-color: var(--accent2);
+    animation: pulse 2s infinite;
+  }
+
+  .timeline-week {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+
+  .timeline-title {
+    font-family: var(--display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .timeline-tasks {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .timeline-tasks li {
+    font-size: 0.83rem;
+    color: var(--text2);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .timeline-tasks li::before {
+    content: '—';
+    color: var(--text3);
+    font-family: var(--mono);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .timeline-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    margin-top: 0.75rem;
+  }
+
+  /* ── SYSTEM PROMPTS ── */
+  .prompt-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+
+  .prompt-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.9rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .prompt-header:hover { background: var(--surface3); }
+
+  .prompt-platform {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--display);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .platform-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+
+  .prompt-toggle {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--text3);
+    letter-spacing: 0.08em;
+  }
+
+  .prompt-body {
+    padding: 1.25rem;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--text2);
+    line-height: 1.8;
+    display: none;
+    white-space: pre-wrap;
+    border-top: 1px solid var(--border);
+  }
+
+  .prompt-body.open { display: block; }
+
+  /* ── API FLOW ── */
+  .api-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .api-block-header {
+    background: var(--surface2);
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--text3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .api-block-header::before {
+    content: '';
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+  }
+
+  pre {
+    padding: 1.5rem;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    line-height: 1.8;
+    color: var(--text2);
+  }
+
+  .kw { color: var(--accent2); }
+  .str { color: var(--green); }
+  .cmt { color: var(--text3); font-style: italic; }
+  .fn { color: var(--pink); }
+  .num { color: var(--amber); }
+
+  /* ── MONETISATION ── */
+  .plan-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  .plan-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.75rem;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .plan-card.featured {
+    border-color: rgba(124,106,247,0.4);
+    background: linear-gradient(160deg, rgba(124,106,247,0.06) 0%, var(--surface) 50%);
+  }
+
+  .plan-card:hover { transform: translateY(-3px); }
+
+  .plan-name {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .plan-price {
+    font-family: var(--display);
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.2rem;
+  }
+
+  .plan-cycle {
+    font-size: 0.8rem;
+    color: var(--text3);
+    margin-bottom: 1.25rem;
+  }
+
+  .plan-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .plan-features li {
+    font-size: 0.83rem;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .plan-features li::before {
+    content: '✓';
+    color: var(--green);
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    flex-shrink: 0;
+  }
+
+  /* ── FOLDER STRUCTURE ── */
+  .folder-tree {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    line-height: 2;
+    color: var(--text2);
+  }
+
+  .tree-folder { color: var(--accent2); }
+  .tree-file { color: var(--text2); }
+  .tree-comment { color: var(--text3); font-style: italic; }
+  .tree-important { color: var(--amber); }
+
+  /* ── AI INSTRUCTIONS ── */
+  .ai-card {
+    background: linear-gradient(135deg, rgba(124,106,247,0.06) 0%, rgba(244,114,182,0.04) 100%);
+    border: 1px solid rgba(124,106,247,0.2);
+    border-radius: 20px;
+    padding: 2.5rem;
+  }
+
+  .ai-card h3 {
+    font-family: var(--display);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent2);
+    margin-bottom: 1rem;
+  }
+
+  .ai-rules {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .ai-rule {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 0.85rem;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  .ai-rule-num {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--accent);
+    background: rgba(124,106,247,0.1);
+    padding: 2px 6px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 2rem 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  .footer-left {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--text3);
+    letter-spacing: 0.05em;
+  }
+
+  .footer-right {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--text3);
+  }
+
+  /* ── HIGHLIGHT BOX ── */
+  .highlight-box {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 12px 12px 0;
+    padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0;
+    font-size: 0.88rem;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+
+  .highlight-box strong { color: var(--accent2); }
+
+  /* ── GEMINI SECTION ── */
+  .gemini-banner {
+    background: linear-gradient(135deg, rgba(52,211,153,0.06) 0%, rgba(96,165,250,0.04) 100%);
+    border: 1px solid rgba(52,211,153,0.2);
+    border-radius: 16px;
+    padding: 1.75rem 2rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .gemini-icon {
+    font-size: 2rem;
+    flex-shrink: 0;
+  }
+
+  .gemini-info h3 {
+    font-family: var(--display);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--green);
+    margin-bottom: 0.4rem;
+  }
+
+  .gemini-info p {
+    font-size: 0.85rem;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+
+  /* ── TOC ── */
+  .toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin-bottom: 3rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem 2rem;
+  }
+
+  .toc-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--text2);
+    font-size: 0.83rem;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--border);
+    transition: color 0.2s;
+  }
+
+  .toc-item:hover { color: var(--accent2); }
+
+  .toc-num {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--accent);
+    opacity: 0.6;
+    min-width: 24px;
+  }
+
+  @media(max-width:680px){
+    .overview-card { grid-template-columns: 1fr; }
+    .overview-right { border-left: none; padding-left: 0; border-top: 1px solid var(--border); padding-top: 1.5rem; }
+    .flow { flex-direction: column; }
+    .flow-step:not(:last-child)::after { content: '↓'; right: auto; bottom: -12px; left: 50%; transform: translateX(-50%); top: auto; }
+    .flow-step:not(:last-child) { border-right: none; border-bottom: 1px solid var(--border); }
+    .plan-grid { grid-template-columns: 1fr; }
+    .toc { grid-template-columns: 1fr; }
+    .tech-row { grid-template-columns: 1fr; gap: 0.4rem; }
+    nav .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <span class="dot"></span>
+    Prompto
+  </div>
+  <ul class="nav-links">
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#stack">Stack</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+    <li><a href="#api">API</a></li>
+    <li><a href="#ai">For AI</a></li>
+  </ul>
+  <span class="nav-badge">v1.0 · 2026</span>
+</nav>
+
+<main>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-tag">
+      <span>✦</span>
+      Chrome Extension · Project Report
+    </div>
+    <h1>Prompto<br/><span>Prompt Refiner</span></h1>
+    <p class="hero-desc">
+      A Gen Z–designed Chrome extension that transforms messy, unstructured prompts into sharp, platform-optimised outputs — powered by Google Gemini's free API.
+    </p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <strong>5</strong>
+        weeks to MVP
+      </div>
+      <div class="divider"></div>
+      <div class="hero-meta-item">
+        <strong>$0</strong>
+        startup cost
+      </div>
+      <div class="divider"></div>
+      <div class="hero-meta-item">
+        <strong>4</strong>
+        platform modes
+      </div>
+      <div class="divider"></div>
+      <div class="hero-meta-item">
+        <strong>Free</strong>
+        Gemini API
+      </div>
+    </div>
+  </div>
+
+  <!-- TOC -->
+  <div class="toc">
+    <a href="#overview" class="toc-item"><span class="toc-num">01</span>Project Overview</a>
+    <a href="#flow" class="toc-item"><span class="toc-num">02</span>User Flow</a>
+    <a href="#features" class="toc-item"><span class="toc-num">03</span>Feature Set</a>
+    <a href="#engine" class="toc-item"><span class="toc-num">04</span>Core Engine</a>
+    <a href="#stack" class="toc-item"><span class="toc-num">05</span>Tech Stack</a>
+    <a href="#structure" class="toc-item"><span class="toc-num">06</span>Folder Structure</a>
+    <a href="#prompts" class="toc-item"><span class="toc-num">07</span>System Prompts</a>
+    <a href="#api" class="toc-item"><span class="toc-num">08</span>API Integration</a>
+    <a href="#roadmap" class="toc-item"><span class="toc-num">09</span>Roadmap</a>
+    <a href="#monetisation" class="toc-item"><span class="toc-num">10</span>Monetisation</a>
+    <a href="#ai" class="toc-item"><span class="toc-num">11</span>Instructions for AI</a>
+  </div>
+
+  <!-- 01 OVERVIEW -->
+  <section id="overview">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2 class="section-title">Project Overview</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="overview-card">
+      <div class="overview-left">
+        <h2>What is Prompto?</h2>
+        <p>Prompto is a Chrome browser extension that sits on top of any AI platform (ChatGPT, Claude, Midjourney, Gemini) and helps users transform their raw, cluttered, or vague prompts into well-structured, intent-clear, platform-optimised prompts.</p>
+        <p>Users write their messy brain-dump in the Prompto popup, select the target platform and desired tone, and receive a refined prompt they can copy or auto-inject directly into the active input field — all in under 3 seconds.</p>
+        <p>Built by a solo fresher developer with zero budget. Powered by Google Gemini's free API (500 requests/day, no credit card required).</p>
+      </div>
+      <div class="overview-right">
+        <div class="stat-row">
+          <span class="stat-label">Project name</span>
+          <span class="stat-val">Prompto</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Type</span>
+          <span class="stat-val">Chrome Extension (MV3)</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">AI Provider</span>
+          <span class="stat-val">Google Gemini</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Model</span>
+          <span class="stat-val">gemini-2.5-flash</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">API Cost</span>
+          <span class="stat-val" style="color:var(--green)">Free (500 req/day)</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">UI Framework</span>
+          <span class="stat-val">React + Vite</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Styling</span>
+          <span class="stat-val">Tailwind CSS</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">MVP Timeline</span>
+          <span class="stat-val">5 weeks</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Target users</span>
+          <span class="stat-val">AI power users, Gen Z</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Monetisation</span>
+          <span class="stat-val">Freemium ($4.99/mo)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 USER FLOW -->
+  <section id="flow">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2 class="section-title">User Flow</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-num">STEP 01</div>
+        <div class="flow-title">Raw input</div>
+        <div class="flow-desc">User opens Prompto popup and types their messy, unstructured brain-dump into the input area.</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">STEP 02</div>
+        <div class="flow-title">Configure</div>
+        <div class="flow-desc">Selects target platform (auto-detected from tab URL) and desired tone from 4 options.</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">STEP 03</div>
+        <div class="flow-title">AI refines</div>
+        <div class="flow-desc">Prompto calls Gemini 2.5 Flash with a platform-specific system prompt. Response arrives in ~1–2s.</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">STEP 04</div>
+        <div class="flow-title">Review</div>
+        <div class="flow-desc">User sees the refined prompt with optional diff view (original vs refined side-by-side).</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">STEP 05</div>
+        <div class="flow-title">Use it</div>
+        <div class="flow-desc">One click to copy, or Smart Inject pastes directly into the detected input field on the page.</div>
+      </div>
+    </div>
+    <div class="highlight-box" style="margin-top:1.5rem">
+      <strong>Auto-detect logic:</strong> The content script reads <code style="font-family:var(--mono);font-size:0.8em;color:var(--accent2)">window.location.hostname</code> on the active tab and maps it to a platform mode. <code style="font-family:var(--mono);font-size:0.8em;color:var(--accent2)">chat.openai.com</code> → ChatGPT, <code style="font-family:var(--mono);font-size:0.8em;color:var(--accent2)">claude.ai</code> → Claude, <code style="font-family:var(--mono);font-size:0.8em;color:var(--accent2)">midjourney.com</code> → Midjourney, and so on. Falls back to "General" if unrecognised.
+    </div>
+  </section>
+
+  <!-- 03 FEATURES -->
+  <section id="features">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2 class="section-title">Feature Set</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="card-grid" style="margin-bottom:1rem">
+      <div class="feature-card" style="--accent-top:var(--accent);--icon-bg:rgba(124,106,247,0.1)">
+        <div class="feature-icon">⚡</div>
+        <div class="feature-title">Platform Modes</div>
+        <div class="feature-desc">Pre-tuned system prompts for ChatGPT, Claude, Midjourney, and Gemini. Each platform needs different prompt DNA — Midjourney needs visual descriptors, Claude needs structured context.</div>
+        <span class="badge badge-v1">v1 · core</span>
+      </div>
+      <div class="feature-card" style="--accent-top:var(--green);--icon-bg:var(--green-dim)">
+        <div class="feature-icon">🎭</div>
+        <div class="feature-title">Tone Selector</div>
+        <div class="feature-desc">Four tone modes: Creative, Technical, Concise, Formal. Simple toggle pills in the UI. Baked into the system prompt to shape how Gemini rewrites the input.</div>
+        <span class="badge badge-v1">v1 · core</span>
+      </div>
+      <div class="feature-card" style="--accent-top:var(--blue);--icon-bg:var(--blue-dim)">
+        <div class="feature-icon">🔍</div>
+        <div class="feature-title">Auto-detect Site</div>
+        <div class="feature-desc">Content script reads the active tab URL and pre-selects the right platform mode. Huge UX win — user opens popup and it's already configured for the site they're on.</div>
+        <span class="badge badge-v1">v1 · core</span>
+      </div>
+      <div class="feature-card" style="--accent-top:var(--amber);--icon-bg:var(--amber-dim)">
+        <div class="feature-icon">📋</div>
+        <div class="feature-title">Prompt History</div>
+        <div class="feature-desc">Stores last 20 prompt pairs (original + refined) in chrome.storage.sync. Syncs across devices. One-click reuse from a collapsible history panel.</div>
+        <span class="badge badge-v1">v1 · core</span>
+      </div>
+      <div class="feature-card" style="--accent-top:var(--coral);--icon-bg:var(--coral-dim)">
+        <div class="feature-icon">💉</div>
+        <div class="feature-title">Smart Inject</div>
+        <div class="feature-desc">Content script detects the active input field on supported sites and auto-pastes the refined prompt. Works via simulated focus + input events so React-based inputs update correctly.</div>
+        <span class="badge badge-v1">v1 · core</span>
+      </div>
+      <div class="feature-card" style="--accent-top:var(--pink);--icon-bg:var(--pink-dim)">
+        <div class="feature-icon">🔀</div>
+        <div class="feature-title">Diff View</div>
+        <div class="feature-desc">Side-by-side or inline comparison of the original and refined prompt with word-level highlighting. Helps users learn and understand what changed and why.</div>
+        <span class="badge badge-v1">v1 · core</span>
+      </div>
+    </div>
+
+    <div class="card-grid-3">
+      <div class="feature-card" style="--accent-top:var(--amber);--icon-bg:var(--amber-dim)">
+        <div class="feature-icon">⭐</div>
+        <div class="feature-title">Favourite Prompts</div>
+        <div class="feature-desc">Star any refined prompt to pin it to a Favourites section. Persisted in chrome.storage.sync.</div>
+        <span class="badge badge-v2">v2</span>
+      </div>
+      <div class="feature-card" style="--accent-top:var(--blue);--icon-bg:var(--blue-dim)">
+        <div class="feature-icon">📦</div>
+        <div class="feature-title">Prompt Templates</div>
+        <div class="feature-desc">Pre-built starter templates for common use cases (blog post, code review, image gen). Users can also save custom templates.</div>
+        <span class="badge badge-v2">v2</span>
+      </div>
+      <div class="feature-card" style="--accent-top:var(--green);--icon-bg:var(--green-dim)">
+        <div class="feature-icon">📊</div>
+        <div class="feature-title">Clarity Score</div>
+        <div class="feature-desc">Gemini returns a 1–10 score for the refined prompt's clarity and estimated output quality.</div>
+        <span class="badge badge-v2">v2</span>
+      </div>
+      <div class="feature-card" style="--accent-top:var(--accent);--icon-bg:rgba(124,106,247,0.1)">
+        <div class="feature-icon">🌍</div>
+        <div class="feature-title">Multilingual</div>
+        <div class="feature-desc">Detect input language and refine in the same language. Gemini handles 30+ languages natively.</div>
+        <span class="badge badge-v3">v3</span>
+      </div>
+      <div class="feature-card" style="--accent-top:var(--pink);--icon-bg:var(--pink-dim)">
+        <div class="feature-icon">👥</div>
+        <div class="feature-title">Team Sync</div>
+        <div class="feature-desc">Share prompt template libraries across a team workspace. Requires backend (Supabase).</div>
+        <span class="badge badge-v3">v3</span>
+      </div>
+      <div class="feature-card" style="--accent-top:var(--coral);--icon-bg:var(--coral-dim)">
+        <div class="feature-icon">🔑</div>
+        <div class="feature-title">BYO API Key</div>
+        <div class="feature-desc">Power users can supply their own Gemini or Anthropic API key for unlimited usage.</div>
+        <span class="badge badge-v2">v2</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 CORE ENGINE -->
+  <section id="engine">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2 class="section-title">Core Engine Logic</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="card-grid">
+      <div class="card">
+        <div style="font-family:var(--mono);font-size:0.68rem;color:var(--accent);letter-spacing:.1em;margin-bottom:.75rem;text-transform:uppercase">Layer 1</div>
+        <div style="font-family:var(--display);font-size:1rem;font-weight:700;margin-bottom:.5rem">Prompt Analyser</div>
+        <p style="font-size:0.83rem;color:var(--text2);line-height:1.7">Reads raw input and builds a brief internal analysis: intent type (question / creative / code / image), clarity score, detected missing context, tone mismatch, and estimated token length. This analysis is passed to the next layer but NOT shown to the user.</p>
+      </div>
+      <div class="card">
+        <div style="font-family:var(--mono);font-size:0.68rem;color:var(--green);letter-spacing:.1em;margin-bottom:.75rem;text-transform:uppercase">Layer 2</div>
+        <div style="font-family:var(--display);font-size:1rem;font-weight:700;margin-bottom:.5rem">System Prompt Builder</div>
+        <p style="font-size:0.83rem;color:var(--text2);line-height:1.7">Dynamically constructs the meta-prompt sent to Gemini. Combines: base refiner instructions + platform-specific rules (e.g. Midjourney needs aspect ratio, style keywords) + tone modifier + the user's raw input. Each platform has its own system prompt template file.</p>
+      </div>
+      <div class="card">
+        <div style="font-family:var(--mono);font-size:0.68rem;color:var(--pink);letter-spacing:.1em;margin-bottom:.75rem;text-transform:uppercase">Layer 3</div>
+        <div style="font-family:var(--display);font-size:1rem;font-weight:700;margin-bottom:.5rem">Output Formatter</div>
+        <p style="font-size:0.83rem;color:var(--text2);line-height:1.7">Post-processes Gemini's response. Strips meta-commentary, extracts the clean refined prompt, generates the diff data structure for the diff view, and packages the result with metadata (platform, tone, timestamp, token count estimate) before storing to history.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 TECH STACK -->
+  <section id="stack">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <h2 class="section-title">Tech Stack</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="gemini-banner">
+      <div class="gemini-icon">✦</div>
+      <div class="gemini-info">
+        <h3>Primary AI: Google Gemini 2.5 Flash</h3>
+        <p>Free tier via Google AI Studio — 500 requests/day, no credit card required. Access at <strong style="color:var(--green)">aistudio.google.com</strong>. Uses the OpenAI-compatible endpoint so switching to another provider later requires only one line change. Fast enough (&lt;2s) for popup-style UX. Smart enough to deeply understand prompt refinement.</p>
+      </div>
+    </div>
+
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="tech-row" style="background:var(--surface2);border-bottom:1px solid var(--border2)">
+        <span style="font-family:var(--mono);font-size:0.68rem;color:var(--text3);letter-spacing:.08em;text-transform:uppercase">Layer</span>
+        <span style="font-family:var(--mono);font-size:0.68rem;color:var(--text3);letter-spacing:.08em;text-transform:uppercase">Tech choice & reason</span>
+        <span style="font-family:var(--mono);font-size:0.68rem;color:var(--text3);letter-spacing:.08em;text-align:right;text-transform:uppercase">Cost</span>
+      </div>
+      <div class="tech-row">
+        <span class="tech-layer">UI Framework</span>
+        <div class="tech-info"><strong>React 18 + Vite</strong><span>Fast builds, hot reload, component model fits popup UI perfectly</span></div>
+        <span class="tech-cost cost-free">Free</span>
+      </div>
+      <div class="tech-row">
+        <span class="tech-layer">Styling</span>
+        <div class="tech-info"><strong>Tailwind CSS</strong><span>Utility-first, minimal bundle, perfect for micro-UIs like popups</span></div>
+        <span class="tech-cost cost-free">Free</span>
+      </div>
+      <div class="tech-row">
+        <span class="tech-layer">Animation</span>
+        <div class="tech-info"><strong>Framer Motion</strong><span>Micro-interactions, smooth transitions, Gen Z feel with minimal code</span></div>
+        <span class="tech-cost cost-free">Free</span>
+      </div>
+      <div class="tech-row">
+        <span class="tech-layer">Extension</span>
+        <div class="tech-info"><strong>Manifest V3</strong><span>Required by Chrome Web Store. Service workers replace background pages</span></div>
+        <span class="tech-cost cost-free">Free</span>
+      </div>
+      <div class="tech-row">
+        <span class="tech-layer">AI API</span>
+        <div class="tech-info"><strong>Google Gemini 2.5 Flash</strong><span>500 req/day free, no card, OpenAI-compatible endpoint</span></div>
+        <span class="tech-cost cost-free">Free</span>
+      </div>
+      <div class="tech-row">
+        <span class="tech-layer">Storage</span>
+        <div class="tech-info"><strong>chrome.storage.sync</strong><span>Syncs across user's devices automatically, no backend needed</span></div>
+        <span class="tech-cost cost-free">Free</span>
+      </div>
+      <div class="tech-row">
+        <span class="tech-layer">Auth (v2+)</span>
+        <div class="tech-info"><strong>Supabase</strong><span>Free tier handles OAuth + JWT for Pro accounts</span></div>
+        <span class="tech-cost cost-free">Free tier</span>
+      </div>
+      <div class="tech-row">
+        <span class="tech-layer">Payments (v2+)</span>
+        <div class="tech-info"><strong>Stripe</strong><span>Subscription billing for Pro plan at $4.99/mo</span></div>
+        <span class="tech-cost cost-paid">2.9% + 30¢</span>
+      </div>
+      <div class="tech-row">
+        <span class="tech-layer">Bundler config</span>
+        <div class="tech-info"><strong>CRXJS Vite Plugin</strong><span>Handles Chrome extension HMR + MV3 manifest auto-generation</span></div>
+        <span class="tech-cost cost-free">Free</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 FOLDER STRUCTURE -->
+  <section id="structure">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <h2 class="section-title">Folder Structure</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="folder-tree">
+<span class="tree-folder">Prompto/</span>
+├── <span class="tree-folder">public/</span>
+│   └── icons/                     <span class="tree-comment">── extension icons (16,48,128px)</span>
+├── <span class="tree-folder">src/</span>
+│   ├── <span class="tree-folder">popup/</span>                     <span class="tree-comment">── React popup UI (opens when icon clicked)</span>
+│   │   ├── <span class="tree-important">App.jsx</span>               <span class="tree-comment">── root component, holds all state</span>
+│   │   ├── <span class="tree-file">components/</span>
+│   │   │   ├── <span class="tree-important">PromptInput.jsx</span>    <span class="tree-comment">── messy prompt textarea</span>
+│   │   │   ├── <span class="tree-important">PlatformSelector.jsx</span><span class="tree-comment">── mode toggle (ChatGPT/Claude/MJ/Gemini)</span>
+│   │   │   ├── <span class="tree-important">ToneSelector.jsx</span>   <span class="tree-comment">── tone pills (Creative/Technical/Concise/Formal)</span>
+│   │   │   ├── <span class="tree-important">OutputCard.jsx</span>     <span class="tree-comment">── refined prompt display + copy button</span>
+│   │   │   ├── <span class="tree-important">DiffView.jsx</span>       <span class="tree-comment">── original vs refined comparison</span>
+│   │   │   └── <span class="tree-file">HistoryPanel.jsx</span>   <span class="tree-comment">── last 20 prompts from storage</span>
+│   │   └── <span class="tree-file">main.jsx</span>
+│   ├── <span class="tree-folder">content/</span>                   <span class="tree-comment">── injected into web pages</span>
+│   │   ├── <span class="tree-important">content.js</span>            <span class="tree-comment">── detects active tab + input field</span>
+│   │   └── <span class="tree-important">inject.js</span>             <span class="tree-comment">── smart-inject logic for different sites</span>
+│   ├── <span class="tree-folder">background/</span>
+│   │   └── <span class="tree-important">service-worker.js</span>     <span class="tree-comment">── MV3 service worker, handles API calls</span>
+│   ├── <span class="tree-folder">api/</span>
+│   │   └── <span class="tree-important">gemini.js</span>             <span class="tree-comment">── Gemini API call + response parser</span>
+│   ├── <span class="tree-folder">prompts/</span>                   <span class="tree-comment">── system prompt templates per platform</span>
+│   │   ├── <span class="tree-important">chatgpt.js</span>
+│   │   ├── <span class="tree-important">claude.js</span>
+│   │   ├── <span class="tree-important">midjourney.js</span>
+│   │   ├── <span class="tree-important">gemini.js</span>
+│   │   └── <span class="tree-important">general.js</span>
+│   ├── <span class="tree-folder">utils/</span>
+│   │   ├── <span class="tree-file">storage.js</span>            <span class="tree-comment">── chrome.storage.sync helpers</span>
+│   │   ├── <span class="tree-file">diff.js</span>               <span class="tree-comment">── word-level diff algorithm</span>
+│   │   └── <span class="tree-file">detect-platform.js</span>    <span class="tree-comment">── URL → platform mapping</span>
+│   └── <span class="tree-folder">styles/</span>
+│       └── <span class="tree-file">globals.css</span>
+├── <span class="tree-important">manifest.json</span>                 <span class="tree-comment">── MV3 manifest (permissions, icons, popup)</span>
+├── <span class="tree-file">vite.config.js</span>                <span class="tree-comment">── CRXJS plugin config</span>
+└── <span class="tree-file">package.json</span>
+    </div>
+  </section>
+
+  <!-- 07 SYSTEM PROMPTS -->
+  <section id="prompts">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <h2 class="section-title">System Prompts</h2>
+      <div class="section-line"></div>
+    </div>
+    <p style="color:var(--text2);margin-bottom:1.5rem;font-size:0.88rem">These are the core system prompts sent to Gemini per platform. Click to expand each one. These live in <code style="font-family:var(--mono);color:var(--accent2)">src/prompts/</code> as individual JS files.</p>
+
+    <div class="prompt-card">
+      <div class="prompt-header" onclick="togglePrompt(this)">
+        <div class="prompt-platform"><span class="platform-dot" style="background:#10a37f"></span>ChatGPT Mode</div>
+        <span class="prompt-toggle">click to expand ↓</span>
+      </div>
+      <div class="prompt-body">You are a prompt engineering expert specialised in ChatGPT (GPT-4 / GPT-4o).
+Your job: transform the user's raw, messy input into a well-structured, high-quality prompt
+that will get the best possible response from ChatGPT.
+
+Rules:
+- Be specific and clear about the desired output format
+- Add relevant context that the user likely forgot to include
+- If the user wants a role-based prompt, add "You are a [role]..." framing
+- Break complex requests into numbered steps when appropriate
+- Specify output length if not mentioned (e.g. "in 3 paragraphs" or "as a bullet list")
+- Match the requested tone: {{TONE}}
+- Do NOT add explanations or meta-commentary — output ONLY the refined prompt
+- Keep it natural and conversational, not overly formal
+
+Raw user input: {{USER_INPUT}}
+
+Output only the refined prompt. Nothing else.</div>
+    </div>
+
+    <div class="prompt-card">
+      <div class="prompt-header" onclick="togglePrompt(this)">
+        <div class="prompt-platform"><span class="platform-dot" style="background:#7c6af7"></span>Claude Mode</div>
+        <span class="prompt-toggle">click to expand ↓</span>
+      </div>
+      <div class="prompt-body">You are a prompt engineering expert specialised in Anthropic's Claude.
+Your job: transform the user's raw input into a structured, context-rich prompt optimised for Claude.
+
+Rules:
+- Claude performs best with clear context and explicit instructions — add both
+- Use XML-style tags when structuring complex requests: &lt;task&gt;, &lt;context&gt;, &lt;format&gt;
+- If the user wants analysis or reasoning, ask Claude to "think step by step"
+- Specify the desired output format explicitly (markdown, JSON, bullet list, prose, etc.)
+- Claude responds well to constraints — add them if relevant ("in under 200 words", "without using jargon")
+- Match the requested tone: {{TONE}}
+- Do NOT add meta-commentary — output ONLY the refined prompt
+
+Raw user input: {{USER_INPUT}}
+
+Output only the refined prompt. Nothing else.</div>
+    </div>
+
+    <div class="prompt-card">
+      <div class="prompt-header" onclick="togglePrompt(this)">
+        <div class="prompt-platform"><span class="platform-dot" style="background:#f87171"></span>Midjourney Mode</div>
+        <span class="prompt-toggle">click to expand ↓</span>
+      </div>
+      <div class="prompt-body">You are a Midjourney prompt specialist.
+Your job: transform the user's vague image idea into a professional Midjourney v6 prompt.
+
+Rules:
+- Lead with the main subject, then add environment, lighting, mood, and style
+- Include an art style or medium (e.g. "oil painting", "cinematic photography", "anime illustration")
+- Add lighting descriptors (golden hour, rim light, soft diffused, neon glow, etc.)
+- Include a mood/atmosphere word (ethereal, gritty, serene, dramatic, etc.)
+- Add quality boosters: --q 2 --stylize 750
+- Add aspect ratio: default --ar 16:9 unless the user's intent suggests otherwise (portrait = --ar 9:16, square = --ar 1:1)
+- Do NOT use negative prompts unless the user mentions something to avoid
+- Output ONLY the Midjourney prompt string. No explanation.
+
+Raw user input: {{USER_INPUT}}
+
+Output only the Midjourney prompt. Nothing else.</div>
+    </div>
+
+    <div class="prompt-card">
+      <div class="prompt-header" onclick="togglePrompt(this)">
+        <div class="prompt-platform"><span class="platform-dot" style="background:#60a5fa"></span>Gemini Mode</div>
+        <span class="prompt-toggle">click to expand ↓</span>
+      </div>
+      <div class="prompt-body">You are a prompt engineering expert specialised in Google Gemini.
+Your job: transform the user's raw input into a refined, clear prompt optimised for Gemini.
+
+Rules:
+- Gemini excels at multimodal and factual tasks — lean into specificity
+- Include the output format clearly (table, list, paragraph, JSON, code, etc.)
+- If it's a research task, specify the level of detail and sources preference
+- Gemini understands natural language well — avoid overly robotic phrasing
+- If the user wants something creative, add imaginative descriptors
+- Match the requested tone: {{TONE}}
+- Output ONLY the refined prompt. No meta-commentary.
+
+Raw user input: {{USER_INPUT}}
+
+Output only the refined prompt. Nothing else.</div>
+    </div>
+
+    <div class="prompt-card">
+      <div class="prompt-header" onclick="togglePrompt(this)">
+        <div class="prompt-platform"><span class="platform-dot" style="background:#fbbf24"></span>General Mode</div>
+        <span class="prompt-toggle">click to expand ↓</span>
+      </div>
+      <div class="prompt-body">You are a universal prompt engineering expert.
+Your job: transform the user's messy, vague, or unstructured input into a clear, effective, and well-structured prompt that any major AI model will respond to with high-quality output.
+
+Rules:
+- Identify the core intent (question, creative task, analysis, code, etc.)
+- Add missing context that would help an AI understand the request better
+- Clarify the desired output format and length
+- Remove filler words, redundancy, and confusion
+- Keep the user's original voice and intent — don't over-engineer
+- Match the requested tone: {{TONE}}
+- Output ONLY the refined prompt. No explanation, no meta-commentary.
+
+Raw user input: {{USER_INPUT}}
+
+Output only the refined prompt. Nothing else.</div>
+    </div>
+  </section>
+
+  <!-- 08 API INTEGRATION -->
+  <section id="api">
+    <div class="section-header">
+      <span class="section-num">08</span>
+      <h2 class="section-title">API Integration</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="api-block" style="margin-bottom:1.5rem">
+      <div class="api-block-header">src/api/gemini.js — Core API call</div>
+      <pre><span class="cmt">// src/api/gemini.js</span>
+<span class="kw">import</span> { getSystemPrompt } <span class="kw">from</span> <span class="str">'../prompts/index.js'</span>
+
+<span class="kw">const</span> GEMINI_API_KEY = <span class="fn">chrome.storage.sync.get</span>(<span class="str">'geminiKey'</span>)
+<span class="kw">const</span> ENDPOINT = <span class="str">'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'</span>
+
+<span class="kw">export async function</span> <span class="fn">refinePrompt</span>({ rawPrompt, platform, tone }) {
+
+  <span class="kw">const</span> systemPrompt = <span class="fn">getSystemPrompt</span>(platform, tone, rawPrompt)
+
+  <span class="kw">const</span> response = <span class="kw">await</span> <span class="fn">fetch</span>(ENDPOINT, {
+    method: <span class="str">'POST'</span>,
+    headers: {
+      <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span>,
+      <span class="str">'Authorization'</span>: `Bearer ${GEMINI_API_KEY}`
+    },
+    body: <span class="fn">JSON.stringify</span>({
+      model: <span class="str">'gemini-2.5-flash'</span>,
+      max_tokens: <span class="num">800</span>,
+      messages: [
+        { role: <span class="str">'system'</span>, content: systemPrompt },
+        { role: <span class="str">'user'</span>,   content: rawPrompt }
+      ]
+    })
+  })
+
+  <span class="kw">const</span> data = <span class="kw">await</span> response.<span class="fn">json</span>()
+  <span class="kw">return</span> data.choices[<span class="num">0</span>].message.content.<span class="fn">trim</span>()
+}</pre>
+    </div>
+
+    <div class="api-block" style="margin-bottom:1.5rem">
+      <div class="api-block-header">src/utils/detect-platform.js — Auto-detect logic</div>
+      <pre><span class="kw">const</span> PLATFORM_MAP = {
+  <span class="str">'chat.openai.com'</span>:    <span class="str">'chatgpt'</span>,
+  <span class="str">'claude.ai'</span>:          <span class="str">'claude'</span>,
+  <span class="str">'www.midjourney.com'</span>: <span class="str">'midjourney'</span>,
+  <span class="str">'gemini.google.com'</span>:  <span class="str">'gemini'</span>,
+  <span class="str">'bard.google.com'</span>:    <span class="str">'gemini'</span>,
+  <span class="str">'perplexity.ai'</span>:      <span class="str">'general'</span>,
+  <span class="str">'poe.com'</span>:            <span class="str">'general'</span>,
+}
+
+<span class="kw">export function</span> <span class="fn">detectPlatform</span>(hostname) {
+  <span class="kw">return</span> PLATFORM_MAP[hostname] ?? <span class="str">'general'</span>
+}</pre>
+    </div>
+
+    <div class="api-block">
+      <div class="api-block-header">manifest.json — Key permissions</div>
+      <pre>{
+  <span class="str">"manifest_version"</span>: <span class="num">3</span>,
+  <span class="str">"name"</span>: <span class="str">"Prompto"</span>,
+  <span class="str">"version"</span>: <span class="str">"1.0.0"</span>,
+  <span class="str">"permissions"</span>: [<span class="str">"storage"</span>, <span class="str">"activeTab"</span>, <span class="str">"scripting"</span>],
+  <span class="str">"host_permissions"</span>: [<span class="str">"https://generativelanguage.googleapis.com/*"</span>],
+  <span class="str">"action"</span>: { <span class="str">"default_popup"</span>: <span class="str">"index.html"</span> },
+  <span class="str">"background"</span>: { <span class="str">"service_worker"</span>: <span class="str">"src/background/service-worker.js"</span> },
+  <span class="str">"content_scripts"</span>: [{
+    <span class="str">"matches"</span>: [<span class="str">"&lt;all_urls&gt;"</span>],
+    <span class="str">"js"</span>: [<span class="str">"src/content/content.js"</span>]
+  }]
+}</pre>
+    </div>
+  </section>
+
+  <!-- 09 ROADMAP -->
+  <section id="roadmap">
+    <div class="section-header">
+      <span class="section-num">09</span>
+      <h2 class="section-title">Build Roadmap</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot active" style="--dot-color:var(--accent)"></div>
+        <div class="timeline-week">Week 1 · Days 1–7</div>
+        <div class="timeline-title">Foundation & UI Shell</div>
+        <div class="timeline-card">
+          <ul class="timeline-tasks">
+            <li>Set up Vite + React + CRXJS plugin project</li>
+            <li>Build manifest.json with MV3 structure and permissions</li>
+            <li>Create popup UI shell — input area, platform selector, tone pills, output card</li>
+            <li>Apply Tailwind styling with custom design tokens (Gen Z minimalist-bold aesthetic)</li>
+            <li>Add Framer Motion animations for popup open, button press, output reveal</li>
+            <li>Wire up chrome.storage.sync for persisting API key and settings</li>
+            <li>No AI yet — mock static output to test UI feel</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot" style="--dot-color:var(--green)"></div>
+        <div class="timeline-week">Week 2 · Days 8–14</div>
+        <div class="timeline-title">Gemini API + Core Logic</div>
+        <div class="timeline-card">
+          <ul class="timeline-tasks">
+            <li>Get Google Gemini API key from aistudio.google.com (free, no card)</li>
+            <li>Build gemini.js — API call, error handling, rate limit awareness</li>
+            <li>Write all 5 system prompt templates (ChatGPT, Claude, MJ, Gemini, General)</li>
+            <li>Build system prompt builder that injects tone + raw input into templates</li>
+            <li>Connect popup to API — real refinements working end to end</li>
+            <li>Add loading state with skeleton animation while waiting for Gemini</li>
+            <li>Handle errors gracefully (API down, rate limit, empty input)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot" style="--dot-color:var(--blue)"></div>
+        <div class="timeline-week">Week 3 · Days 15–21</div>
+        <div class="timeline-title">Content Script + Smart Inject</div>
+        <div class="timeline-card">
+          <ul class="timeline-tasks">
+            <li>Write content.js — detects hostname and sends platform to popup via chrome.runtime messages</li>
+            <li>Build detect-platform.js URL mapping utility</li>
+            <li>Write inject.js — locates the correct textarea/input on supported AI sites</li>
+            <li>Handle React-based inputs (ChatGPT, Claude) via nativeInputValueSetter trick</li>
+            <li>Test Smart Inject on all 4 platforms — verify focus + submit behaviour</li>
+            <li>Add "Inject to page" button in popup output card</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot" style="--dot-color:var(--pink)"></div>
+        <div class="timeline-week">Week 4 · Days 22–28</div>
+        <div class="timeline-title">History, Diff View & Polish</div>
+        <div class="timeline-card">
+          <ul class="timeline-tasks">
+            <li>Build storage.js helpers for reading/writing prompt history to chrome.storage.sync</li>
+            <li>Build HistoryPanel.jsx — collapsible panel showing last 20 prompt pairs</li>
+            <li>Build diff.js — word-level diff algorithm (Myers diff or simple token comparison)</li>
+            <li>Build DiffView.jsx — inline highlighted original vs refined view</li>
+            <li>Add copy-to-clipboard button with success micro-animation</li>
+            <li>Full UX polish pass — spacing, hover states, transitions, dark/light mode</li>
+            <li>Test on Chrome, Edge, Brave</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot" style="--dot-color:var(--amber)"></div>
+        <div class="timeline-week">Week 5 · Days 29–35</div>
+        <div class="timeline-title">Launch Prep</div>
+        <div class="timeline-card">
+          <ul class="timeline-tasks">
+            <li>Create promotional screenshots and 1280×800 Chrome Web Store tile</li>
+            <li>Write store listing description, privacy policy, and support page</li>
+            <li>Build simple landing page (can be a single HTML file)</li>
+            <li>Submit to Chrome Web Store ($5 one-time developer fee)</li>
+            <li>Share on Reddit (r/ChatGPT, r/ClaudeAI, r/midjourney), Product Hunt, Twitter/X</li>
+            <li>Set up a feedback form or GitHub Issues for bug reports</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot" style="--dot-color:var(--accent3)"></div>
+        <div class="timeline-week">Post-launch · v2</div>
+        <div class="timeline-title">Pro Features & Monetisation</div>
+        <div class="timeline-card">
+          <ul class="timeline-tasks">
+            <li>Add Supabase auth for Pro accounts</li>
+            <li>Integrate Stripe for $4.99/mo subscription</li>
+            <li>Build BYO API key option (users supply their own Gemini/Anthropic key)</li>
+            <li>Add Favourite Prompts and custom Templates</li>
+            <li>Add Clarity Score returned alongside refined prompt</li>
+            <li>Explore Firefox / Safari extension ports</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 MONETISATION -->
+  <section id="monetisation">
+    <div class="section-header">
+      <span class="section-num">10</span>
+      <h2 class="section-title">Monetisation Model</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="plan-grid">
+      <div class="plan-card">
+        <div class="plan-name">Free</div>
+        <div class="plan-price" style="color:var(--text)">$0</div>
+        <div class="plan-cycle">forever</div>
+        <ul class="plan-features">
+          <li>20 refines per day</li>
+          <li>3 platform modes</li>
+          <li>2 tone options</li>
+          <li>Basic history (5 items)</li>
+          <li>Copy to clipboard</li>
+        </ul>
+      </div>
+      <div class="plan-card featured">
+        <div style="display:inline-block;font-family:var(--mono);font-size:0.63rem;background:rgba(124,106,247,0.15);color:var(--accent2);border:1px solid rgba(124,106,247,0.25);padding:3px 10px;border-radius:20px;margin-bottom:0.75rem;letter-spacing:.05em">✦ MOST POPULAR</div>
+        <div class="plan-name">Pro</div>
+        <div class="plan-price" style="color:var(--accent2)">$4.99</div>
+        <div class="plan-cycle">per month</div>
+        <ul class="plan-features">
+          <li>Unlimited refines</li>
+          <li>All 5 platform modes</li>
+          <li>All 4 tone options</li>
+          <li>Full history (unlimited)</li>
+          <li>Smart inject on all sites</li>
+          <li>Diff view</li>
+          <li>Favourite prompts</li>
+          <li>Custom templates</li>
+          <li>Clarity score</li>
+        </ul>
+      </div>
+      <div class="plan-card">
+        <div class="plan-name">BYO Key</div>
+        <div class="plan-price" style="color:var(--green)">$1.99</div>
+        <div class="plan-cycle">per month</div>
+        <ul class="plan-features">
+          <li>Bring your own Gemini key</li>
+          <li>Unlimited via your quota</li>
+          <li>All Pro features</li>
+          <li>For power users</li>
+          <li>No Prompto API costs</li>
+        </ul>
+      </div>
+    </div>
+    <div class="highlight-box" style="margin-top:1.5rem">
+      <strong>Growth strategy:</strong> Launch 100% free to build installs and reviews. Once you hit ~500 users, introduce Pro gating. The $5/day limit on free Gemini API (500 req) will naturally push heavy users toward Pro where you host the API key server-side (or let them bring their own).
+    </div>
+  </section>
+
+  <!-- 11 AI INSTRUCTIONS -->
+  <section id="ai">
+    <div class="section-header">
+      <span class="section-num">11</span>
+      <h2 class="section-title">Instructions for AI Assistants</h2>
+      <div class="section-line"></div>
+    </div>
+    <p style="color:var(--text2);margin-bottom:1.5rem;font-size:0.88rem">If you are an AI assistant helping build Prompto, read this section carefully. It describes exactly how this project should work, what decisions have already been made, and how to assist effectively.</p>
+    <div class="ai-card">
+      <h3>✦ What you are building</h3>
+      <div class="ai-rules">
+        <div class="ai-rule">
+          <span class="ai-rule-num">01</span>
+          <span>A Chrome Extension (Manifest V3) called <strong style="color:var(--text)">Prompto</strong>. It refines messy user prompts into platform-optimised prompts using Google Gemini 2.5 Flash (free API, 500 req/day, no credit card). Built with React + Vite + Tailwind CSS + Framer Motion.</span>
+        </div>
+        <div class="ai-rule">
+          <span class="ai-rule-num">02</span>
+          <span>The developer is a <strong style="color:var(--text)">fresher (beginner) developer with zero budget</strong>. Keep code simple, well-commented, and avoid paid services. Prefer free tiers everywhere.</span>
+        </div>
+        <div class="ai-rule">
+          <span class="ai-rule-num">03</span>
+          <span>The <strong style="color:var(--text)">AI API is Google Gemini</strong> via the OpenAI-compatible endpoint: <code style="font-family:var(--mono);color:var(--accent2);font-size:0.82em">https://generativelanguage.googleapis.com/v1beta/openai/chat/completions</code>. Model: <code style="font-family:var(--mono);color:var(--accent2);font-size:0.82em">gemini-2.5-flash</code>. The API key is stored in <code style="font-family:var(--mono);color:var(--accent2);font-size:0.82em">chrome.storage.sync</code>.</span>
+        </div>
+        <div class="ai-rule">
+          <span class="ai-rule-num">04</span>
+          <span>There are <strong style="color:var(--text)">5 platform modes</strong>: ChatGPT, Claude, Midjourney, Gemini, General. Each has its own system prompt in <code style="font-family:var(--mono);color:var(--accent2);font-size:0.82em">src/prompts/</code>. The platform is auto-detected from the active tab's hostname.</span>
+        </div>
+        <div class="ai-rule">
+          <span class="ai-rule-num">05</span>
+          <span>There are <strong style="color:var(--text)">4 tone modes</strong>: Creative, Technical, Concise, Formal. They are injected into the system prompt via a <code style="font-family:var(--mono);color:var(--accent2);font-size:0.82em">{{TONE}}</code> placeholder.</span>
+        </div>
+        <div class="ai-rule">
+          <span class="ai-rule-num">06</span>
+          <span><strong style="color:var(--text)">Smart Inject</strong> works by having the content script locate the primary textarea on the page and programmatically setting its value using the <code style="font-family:var(--mono);color:var(--accent2);font-size:0.82em">nativeInputValueSetter</code> trick for React-based inputs, then dispatching an input event.</span>
+        </div>
+        <div class="ai-rule">
+          <span class="ai-rule-num">07</span>
+          <span>When writing code, always <strong style="color:var(--text)">add comments explaining what each section does</strong>. The developer is learning — treat code as educational material, not just a solution.</span>
+        </div>
+        <div class="ai-rule">
+          <span class="ai-rule-num">08</span>
+          <span>The <strong style="color:var(--text)">UI aesthetic</strong> is: bold minimalist, dark theme, Gen Z-coded. Uses custom typography (Syne display font), accent colour <code style="font-family:var(--mono);color:var(--accent2);font-size:0.82em">#7c6af7</code>, micro-interactions via Framer Motion. Avoid generic UI patterns.</span>
+        </div>
+        <div class="ai-rule">
+          <span class="ai-rule-num">09</span>
+          <span><strong style="color:var(--text)">Do not suggest paid APIs or services</strong> unless the developer explicitly asks about monetised features (v2+). Stick to the free stack described in Section 05.</span>
+        </div>
+        <div class="ai-rule">
+          <span class="ai-rule-num">10</span>
+          <span>The <strong style="color:var(--text)">MVP target is 5 weeks</strong>. Follow the roadmap in Section 09. Do not suggest scope expansions beyond v1 unless the developer asks. Ship a working MVP first.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-left">Prompto · Project Report v1.0 · 2026</div>
+  <div class="footer-right">Built with Gemini 2.5 Flash (free) · MV3 · React</div>
+</footer>
+
+<script>
+  function togglePrompt(header) {
+    const body = header.nextElementSibling;
+    const toggle = header.querySelector('.prompt-toggle');
+    body.classList.toggle('open');
+    toggle.textContent = body.classList.contains('open') ? 'click to close ↑' : 'click to expand ↓';
+  }
+
+  // Stagger section animations on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('section').forEach((el, i) => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = `opacity 0.5s ${i * 0.05}s ease, transform 0.5s ${i * 0.05}s ease`;
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
