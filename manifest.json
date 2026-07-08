@@ -9,7 +9,7 @@
     "128": "public/icons/icon128.png"
   },
   "action": {
-    "default_popup": "",
+    "default_popup": "popup.html",
     "default_icon": {
       "16": "public/icons/icon16.png",
       "48": "public/icons/icon48.png",
@@ -23,23 +23,10 @@
     "tabs"
   ],
   "host_permissions": [
-    "https://generativelanguage.googleapis.com/*",
-    "<all_urls>"
+    "https://generativelanguage.googleapis.com/*"
   ],
   "background": {
-    "service_worker": "src/background/service-worker.js"
-  },
-  "content_scripts": [
-    {
-      "matches": ["<all_urls>"],
-      "js": ["src/content/content.js"],
-      "run_at": "document_idle"
-    }
-  ],
-  "web_accessible_resources": [
-    {
-      "resources": ["src/content/inject.js"],
-      "matches": ["<all_urls>"]
-    }
-  ]
+    "service_worker": "src/background/index.js",
+    "type": "module"
+  }
 }
